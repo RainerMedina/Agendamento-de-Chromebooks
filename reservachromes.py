@@ -286,3 +286,4 @@ with aba_chr:
         "Cada carrinho (Unidade/Bloco) possui no maximo 30 Chromebooks. "
         "Precisa de mais? Faca uma nova reserva no mesmo horario "
         "escolhendo outra Unidade/Bloco."
+    )
