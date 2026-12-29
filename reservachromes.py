@@ -287,4 +287,35 @@ with aba_chr:
         "Precisa de mais? Faca uma nova reserva no mesmo horario "
         "escolhendo outra Unidade/Bloco."
     )
-st.rerun()
+    with st.form("form_chromebook", clear_on_submit=False):
+        c1, c2 = st.columns(2)
+        with c1:
+            prof_c = st.text_input(
+                "Nome do Professor / Solicitante*",
+                key="c_prof"
+            )
+            email_c = st.text_input(
+                "E-mail principal (@gdv.com.br ou @gdv.pro.br)*",
+                key="c_email"
+            )
+            copia_c = st.text_input(
+                "E-mail em copia (Opcional)",
+                key="c_copia"
+            )
+            unid_c = st.selectbox(
+                "Unidade / Bloco (Max. 30 Chromebooks por carrinho)*",
+                UNIDADES_CHR,
+                key="c_unid"
+            )
+        with c2:
+            data_c = st.date_input(
+                "Data do uso*",
+                value=hoje_sp,
+                min_value=hoje_sp,
+                format="DD/MM/YYYY",
+                key="c_data"
+            )
+            ch1, ch2 = st.columns(2)
+            ini_c = ch1.time_input(
+                "Horario Inicio*",
+                value=time(7, 50),
