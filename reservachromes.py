@@ -312,7 +312,7 @@ with aba_chr:
                 key="c_email"
             )
             copia_c = st.text_input(
-                "E-mail em copia (Opcional)*",
+                "E-mail em copia (Opcional)",
                 key="c_copia"
             )
             unid_c = st.selectbox(
@@ -480,7 +480,7 @@ with aba_aud:
                 key="a_email"
             )
             copia_a = st.text_input(
-                "E-mail em copia (Opcional)*",
+                "E-mail em copia (Opcional)",
                 key="a_copia"
             )
             st.selectbox(
