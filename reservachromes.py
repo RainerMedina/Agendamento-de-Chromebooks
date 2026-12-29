@@ -177,6 +177,14 @@ def verificar_conflito(nova, tipo):
     if df.empty:
         return False, ""
 
+    if "cancelamento" in df.columns:
+        df = df[
+            df["cancelamento"].astype(str).str.strip().str.upper()
+            != "CANCELADA"
+        ]
+        if df.empty:
+            return False, ""
+
     df["d_norm"] = df["data"].apply(normalizar_data)
     df["ini"] = df["inicio"].astype(str).str.strip()
     df["fim"] = df["fim"].astype(str).str.strip()
@@ -240,17 +248,23 @@ def remover_reserva_por_id(id_reserva):
         data = sheet.get_all_values()
         if not data or len(data) <= 1 or "id" not in data[0]:
             return False
-        col_id = data[0].index("id")
+        headers = data[0]
+        col_id = headers.index("id")
+        if "cancelamento" in headers:
+            col_canc = headers.index("cancelamento") + 1
+        else:
+            col_canc = len(headers) + 1
+            sheet.update_cell(1, col_canc, "cancelamento")
         alvo = str(id_reserva).strip()
         for idx, row in enumerate(data[1:], start=2):
             if len(row) > col_id:
                 if str(row[col_id]).strip() == alvo:
-                    sheet.delete_rows(idx)
+                    sheet.update_cell(idx, col_canc, "CANCELADA")
                     st.cache_data.clear()
                     return True
         return False
     except Exception as e:
-        st.warning(f"Erro ao remover reserva: {e}", icon="⚠️")
+        st.warning(f"Erro ao cancelar reserva: {e}", icon="⚠️")
         return False
 
 st.markdown(
@@ -626,6 +640,11 @@ with aba_painel:
         st.cache_data.clear()
         st.rerun()
     df_res = carregar_dados_planilha()
+    if not df_res.empty and "cancelamento" in df_res.columns:
+        df_res = df_res[
+            df_res["cancelamento"].astype(str).str.strip().str.upper()
+            != "CANCELADA"
+        ]
     if df_res.empty:
         st.warning("Nenhuma reserva registrada no momento.", icon="⚠️")
     else:
@@ -669,6 +688,11 @@ with aba_canc:
     busca = busca_raw.strip().lower()
     if busca:
         df_t = carregar_dados_planilha()
+        if not df_t.empty and "cancelamento" in df_t.columns:
+            df_t = df_t[
+                df_t["cancelamento"].astype(str).str.strip().str.upper()
+                != "CANCELADA"
+            ]
         if not df_t.empty and "email" in df_t.columns:
             df_t["em"] = (
                 df_t["email"].astype(str).str.strip().str.lower()
