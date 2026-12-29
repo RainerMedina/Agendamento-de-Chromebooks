@@ -5,6 +5,8 @@ import gspread
 from google.oauth2.service_account import Credentials
 import base64
 import os
+import smtplib
+from email.message import EmailMessage
 
 st.set_page_config(
     page_title="Portal de Reservas - GDV",
@@ -246,6 +248,46 @@ def salvar_reserva(nova):
         st.warning(f"Erro ao salvar reserva: {e}", icon="⚠️")
         return False
 
+def enviar_email_reserva(dados, tipo):
+    try:
+        cfg = st.secrets["email"]
+        remetente = cfg["remetente"]
+        senha = cfg["senha_app"]
+        grupo = cfg["grupo_infra"]
+
+        destinatarios = [dados["email"], grupo]
+        if dados.get("email_copia"):
+            destinatarios.append(dados["email_copia"])
+
+        msg = EmailMessage()
+        msg["Subject"] = (
+            f"Nova Reserva [{tipo}] - {dados['unidade']} - "
+            f"{dados['data']} ({dados['inicio']} às {dados['fim']})"
+        )
+        msg["From"] = remetente
+        msg["To"] = ", ".join(destinatarios)
+
+        corpo = f"""Nova reserva confirmada no Portal de Reservas GDV!
+
+Código: {dados['id']}
+Solicitante: {dados['professor']}
+E-mail: {dados['email']}
+Local / Carrinho: {dados['unidade']}
+Data: {dados['data']}
+Horário: {dados['inicio']} às {dados['fim']}
+Quantidade: {dados['quantidade']}
+Observações: {dados['obs']}
+"""
+        msg.set_content(corpo)
+
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+            smtp.login(remetente, senha)
+            smtp.send_message(msg)
+        return True
+    except Exception as e:
+        st.warning(f"Reserva salva, mas erro ao enviar e-mail: {e}", icon="⚠️")
+        return False
+
 def remover_reserva_por_id(id_reserva):
     if sheet is None:
         return False
@@ -448,6 +490,7 @@ with aba_chr:
             else:
                 with st.spinner("Registrando reserva..."):
                     if salvar_reserva(dados):
+                        enviar_email_reserva(dados, "CHROMEBOOK")
                         extra_fone = (
                             f" + {int(fones_c)} fones de ouvido"
                             if fones_c > 0 else ""
@@ -620,6 +663,7 @@ with aba_aud:
             else:
                 with st.spinner("Registrando reserva..."):
                     if salvar_reserva(dados_a):
+                        enviar_email_reserva(dados_a, "AUDITORIO")
                         msg_ok = (
                             f"Reserva do Auditorio GDV ({id_aud}) "
                             f"confirmada para {d_clean}, "
